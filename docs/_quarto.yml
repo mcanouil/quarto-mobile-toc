@@ -43,10 +43,10 @@ website:
   # repository; see assets/social/README.md.
   open-graph:
     image: assets/social/og-image.png
-    image-alt: "GitHub's repository card for mcanouil/quarto-mobile-toc: the repository name and its one-line description beside the owner's avatar, over the contributor, issue, star, and fork counts."
+    image-alt: "Social card for quarto-mobile-toc: the name over the line 'Add a button that opens the table of contents in a bottom sheet on phones.', with the type filter under a thin line."
   twitter-card:
     image: assets/social/og-image.png
-    image-alt: "GitHub's repository card for mcanouil/quarto-mobile-toc: the repository name and its one-line description beside the owner's avatar, over the contributor, issue, star, and fork counts."
+    image-alt: "Social card for quarto-mobile-toc: the name over the line 'Add a button that opens the table of contents in a bottom sheet on phones.', with the type filter under a thin line."
   page-navigation: true
   # atelier defaults search to an overlay button in the navbar. With no navbar
   # the search belongs in the sidebar, as a field rather than a button.
