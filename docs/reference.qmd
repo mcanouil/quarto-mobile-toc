@@ -6,7 +6,7 @@ description: "The filter entry, the styling custom properties, the language key 
 
 ## Configuration
 
-The extension has no YAML options.
+The extension has one YAML option: `enabled`.
 Add the filter, and turn on the table of contents:
 
 ```yaml
@@ -24,6 +24,24 @@ When the page has no title for the table of contents, the label is "Contents".
 
 To turn the extension off on one page, set `toc: false` on that page.
 The filter then adds no script and no style to the page.
+
+You can also keep the table of contents and turn off only this extension.
+Set `enabled` to `false` under `extensions.mobile-toc`:
+
+```yaml
+extensions:
+  mobile-toc:
+    enabled: false
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Enable or disable mobile-toc. When it is `false`, the filter adds no script, no style and no options block to the page. |
+
+: Options under `extensions.mobile-toc`. {.striped .hover tbl-colwidths="[18,14,14,54]"}
+
+Set the key in `_quarto.yml` to change the default for a whole project.
+A page can set it again.
 
 ## Styling
 

@@ -1,0 +1,22 @@
+---
+title: "Switch turned off"
+format: html
+toc: true
+extensions:
+  mobile-toc:
+    enabled: false
+_quarto:
+  tests:
+    html:
+      ensureFileRegexMatches:
+        - []
+        - ['mobile-toc']
+---
+
+## First section
+
+Lorem ipsum dolor sit amet.
+
+## Second section
+
+Ut enim ad minim veniam.
