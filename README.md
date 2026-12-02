@@ -26,6 +26,22 @@ The full documentation lives at <https://m.canouil.dev/quarto-mobile-toc/>: the 
 The extension works in HTML output that uses Bootstrap, so single documents, websites and books.
 In other formats, such as Reveal.js, PDF, Typst and Word, it does nothing.
 
+## Enabled switch
+
+The `enabled` option turns the extension on or off.
+The default is `true`.
+Set it under `extensions.mobile-toc`:
+
+```yaml
+extensions:
+  mobile-toc:
+    enabled: false
+```
+
+Put the key in the front matter of one page to turn the extension off on that page.
+Put it in `_quarto.yml` to turn the extension off for the whole project.
+A page that sets `enabled: true` turns it on again.
+
 ## Development
 
 Run the extension tests with `quarto pandoc lua tests/_extensions/*/extension-test/run.lua`.
