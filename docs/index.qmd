@@ -10,6 +10,7 @@ page-layout: full
 title-block-style: none
 toc: false
 anchor-sections: false
+lightbox: auto
 ---
 
 ::: {.atelier-landing}
@@ -68,12 +69,25 @@ This extension adds a button in the bottom corner of the page.
 The button opens the same table of contents in a bottom sheet.
 It needs no configuration, and it takes its colours from your theme.
 
-| Light | Dark |
-| --- | --- |
-| ![A phone-width page with the contents button in the bottom right corner, light colour scheme.](assets/screenshots/pill-light.png){width=240} | ![A phone-width page with the contents button in the bottom right corner, dark colour scheme.](assets/screenshots/pill-dark.png){width=240} |
-| ![The contents sheet open at the bottom of a phone-width page, with the current section highlighted, light colour scheme.](assets/screenshots/sheet-light.png){width=240} | ![The contents sheet open at the bottom of a phone-width page, with the current section highlighted, dark colour scheme.](assets/screenshots/sheet-dark.png){width=240} |
+## See it in each format
 
-: The button, and the open sheet, at 375 pixels wide. {.striped .hover}
+The extension works in HTML only, so there is one format to show.
+The clip below shows a phone-width page: the page scrolls, the button opens the sheet, and a heading in the sheet takes the reader to its section.
+The pictures show the button, and the open sheet with the current section highlighted, in the light and the dark colour scheme.
+
+{{< clip assets/gallery/phone-clip.mp4 poster=assets/gallery/phone-html-light.png width=260 loop >}}
+
+::: {layout-ncol=4}
+
+![Button, light](assets/gallery/phone-html-light.png){group="html" fig-alt="A phone-width page about a walk, with the On this page button in the bottom right corner, light colour scheme." width="390" height="844" loading="lazy"}
+
+![Button, dark](assets/gallery/phone-html-dark.png){group="html" fig-alt="The same phone-width page with the On this page button in the bottom right corner, dark colour scheme." width="390" height="844" loading="lazy"}
+
+![Sheet, light](assets/gallery/phone-sheet-html-light.png){group="html" fig-alt="The contents sheet open at the bottom of the page, with the current section highlighted, light colour scheme." width="390" height="844" loading="lazy"}
+
+![Sheet, dark](assets/gallery/phone-sheet-html-dark.png){group="html" fig-alt="The contents sheet open at the bottom of the page, with the current section highlighted, dark colour scheme." width="390" height="844" loading="lazy"}
+
+:::
 
 ## Quick start
 
