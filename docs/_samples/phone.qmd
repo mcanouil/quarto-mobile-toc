@@ -1,0 +1,181 @@
+---
+title: "A walker's field guide"
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    respect-user-color-scheme: true
+    toc: true
+    toc-title: "On this page"
+filters:
+  - local/mobile-toc
+---
+
+A short guide to a day on foot, from the map to the boots.
+Open this page at phone width to see the contents button at the bottom.
+
+## Planning the route
+
+Pick the start and the end of the walk, and check how far apart they are.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+A short loop is easier to shorten on the day than a long line between two towns.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+Write down the first bus home in case the weather turns.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+### Reading the map
+
+Contour lines that sit close together mean a steep slope.
+A river that crosses the path often means a bridge, or a wet pair of boots.
+
+Each walker learns this in a different way, and most learn it by getting it wrong once.
+The notes here are a starting point, not a rule.
+
+### Timing the day
+
+Allow one hour for every four kilometres on flat ground.
+Add half an hour for every three hundred metres of climb.
+
+Each walker learns this in a different way, and most learn it by getting it wrong once.
+The notes here are a starting point, not a rule.
+
+## Packing the bag
+
+Carry less than you think you need, but never less water.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+Pack the heavy items close to your back and near the middle of the bag.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+Keep the rain jacket at the top, where a hand can find it in the dark.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+### Food and water
+
+Take a litre of water for each two hours, and snacks that survive a squashed bag.
+A warm drink in a flask lifts a grey afternoon.
+
+Each walker learns this in a different way, and most learn it by getting it wrong once.
+The notes here are a starting point, not a rule.
+
+### Clothes
+
+Wear layers that you can add or remove without stopping for long.
+Cotton holds the rain, so choose wool or a synthetic fabric.
+
+Each walker learns this in a different way, and most learn it by getting it wrong once.
+The notes here are a starting point, not a rule.
+
+## On the trail
+
+Walk at the pace of the slowest person, and talk less on the steep parts.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+Stop for a short rest every hour, before the legs ask for it.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+Check the map at each junction, not only when the path looks wrong.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+### Waymarks
+
+Paint marks on trees and stones show the way in most regions.
+If you have not seen one for ten minutes, go back to the last one.
+
+Each walker learns this in a different way, and most learn it by getting it wrong once.
+The notes here are a starting point, not a rule.
+
+### Weather
+
+A dark cloud over the hills can bring rain within the hour.
+Turn round early when the wind rises, because the way back is part of the walk.
+
+Each walker learns this in a different way, and most learn it by getting it wrong once.
+The notes here are a starting point, not a rule.
+
+## Staying safe
+
+Tell someone the route and the hour at which you expect to be back.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+Keep a charged phone, and switch it to low power mode at the start.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+Learn the number of the mountain rescue service of the country.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+### First aid
+
+A small kit with plasters, a bandage and tape fixes most trouble.
+Cover a hot spot on the foot at once, before it grows into a blister.
+
+Each walker learns this in a different way, and most learn it by getting it wrong once.
+The notes here are a starting point, not a rule.
+
+### Getting lost
+
+Stop, drink some water and look at the map before you move again.
+Walk back to the last place that you knew for certain.
+
+Each walker learns this in a different way, and most learn it by getting it wrong once.
+The notes here are a starting point, not a rule.
+
+## After the walk
+
+Dry the boots slowly, away from a heater, with paper inside them.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+Wash the bottles and empty the bag, so it is ready for the next time.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+Write two lines about the day while you remember it well.
+
+A good plan keeps the day calm, because every choice is made before the first step.
+It also leaves room for a long lunch, a detour to a view, or a chat with a stranger on the path.
+
+### Notes for next time
+
+Record what you carried and never used.
+That list gets shorter with each walk.
+
+Each walker learns this in a different way, and most learn it by getting it wrong once.
+The notes here are a starting point, not a rule.
+
+### Sharing the route
+
+Upload the track, or draw it on a printed map for a friend.
+A good route is worth passing on.
+
+Each walker learns this in a different way, and most learn it by getting it wrong once.
+The notes here are a starting point, not a rule.

@@ -1,0 +1,53 @@
+version: 1
+root: ..
+build: _samples
+output: assets/gallery
+base-path: "/quarto-mobile-toc"
+inputs:
+  - _samples
+  - ../_extensions/mobile-toc
+  - _scripts/capture.sh
+  - _scripts/render-samples.sh
+shots:
+  - name: phone-clip
+    source: _output/phone.html
+    kind: video
+    viewport: {width: 390, height: 844}
+    aria-label: "A phone page scrolls down, the contents button opens a sheet, and a selected heading closes it."
+    description: "A phone-width page about a walk shows the first section, with a colour scheme switch at the top right. The page scrolls down. The contents button at the bottom right, labelled On this page, opens a bottom sheet with a close button at its top right and the list of headings, and the section being read is highlighted. The reader selects the Staying safe heading. The sheet closes and the page jumps to that section."
+    steps:
+      - wait: 1000
+      - scroll: 1500
+      - wait: 1500
+      - click: ".mobile-toc-pill"
+      - wait: 2500
+      - click: '.mobile-toc-sheet a[href="#staying-safe"]'
+      - wait: 2000
+  - name: phone-html-light
+    source: _output/phone.html
+    kind: html
+    scheme: light
+    viewport: {width: 390, height: 844}
+  - name: phone-html-dark
+    source: _output/phone.html
+    kind: html
+    scheme: dark
+    viewport: {width: 390, height: 844}
+  - name: phone-sheet-html-light
+    source: _output/phone.html
+    kind: html
+    scheme: light
+    viewport: {width: 390, height: 844}
+    steps:
+      - scroll: 1500
+      - wait: 800
+      - click: ".mobile-toc-pill"
+  - name: phone-sheet-html-dark
+    source: _output/phone.html
+    kind: html
+    scheme: dark
+    viewport: {width: 390, height: 844}
+    steps:
+      - scroll: 1500
+      - wait: 800
+      - click: ".mobile-toc-pill"
