@@ -75,7 +75,7 @@ The extension works in HTML only, so there is one format to show.
 The clip below shows a phone-width page: the page scrolls, the button opens the sheet, and a heading in the sheet takes the reader to its section.
 The pictures show the button, and the open sheet with the current section highlighted, in the light and the dark colour scheme.
 
-{{< clip assets/gallery/phone-clip.mp4 poster=assets/gallery/phone-html-light.png width=260 loop >}}
+{{< clip assets/gallery/phone-clip.mp4 poster=assets/gallery/phone-html-light.png width=260 autoplay loop >}}
 
 ::: {layout-ncol=4}
 
