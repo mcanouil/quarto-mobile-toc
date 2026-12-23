@@ -32,8 +32,8 @@
     const list = toc?.querySelector(":scope > ul");
     if (
       !list ||
-      // A Quarto version that shows its own sheet writes this attribute.
-      toc.hasAttribute("data-toc-sheet-close-label") ||
+      // A Quarto version that shows its own sheet writes this attribute (quarto-cli#15354).
+      toc.hasAttribute("data-toc-sheet") ||
       document.getElementById("TOC-body") ||
       typeof window.HTMLDialogElement?.prototype.showModal !== "function" ||
       list.querySelectorAll("a").length < 2

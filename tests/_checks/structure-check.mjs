@@ -273,7 +273,7 @@ for (const name of sessions[fixture] ?? [fixture]) {
     if (name === "native") {
       await page.addInitScript(() => {
         document.addEventListener("DOMContentLoaded", () => {
-          document.querySelector("nav#TOC").setAttribute("data-toc-sheet-close-label", "Close table of contents");
+          document.querySelector("nav#TOC").setAttribute("data-toc-sheet", "true");
         });
       });
       await page.reload({ waitUntil: "load" });
