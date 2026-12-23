@@ -5,6 +5,7 @@
 - fix: Show the table of contents itself in the sheet instead of a copy, so its links keep what other scripts add to them.
 - fix: Add no button when Quarto shows its own table of contents on narrow screens.
 - fix: Keep focus on the same link when the screen widens past the breakpoint with the sheet open.
+- fix: Keep the page behind the sheet from scrolling while the sheet is open.
 
 ## 0.3.0 (2026-12-02)
 

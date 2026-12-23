@@ -222,7 +222,17 @@ const assertions = {
     const after = await page.evaluate(() => scrollY);
     tap("wheel at the sheet end does not scroll the page", before === after, `${before} -> ${after}`);
 
+    await page.mouse.move(box.x + box.width / 2, box.y / 2);
+    await page.mouse.wheel(0, 400);
+    await frames(page, 10);
+    const behind = await page.evaluate(() => scrollY);
+    tap("wheel over the backdrop does not scroll the page", before === behind, `${before} -> ${behind}`);
+
     await page.keyboard.press("Escape");
+    await page.mouse.wheel(0, 400);
+    await frames(page, 10);
+    const released = await page.evaluate(() => scrollY);
+    tap("the page scrolls again once the sheet is closed", released > before, `${before} -> ${released}`);
     await page.evaluate(() => {
       const heading = document.querySelectorAll("main h2")[34];
       heading.scrollIntoView();
