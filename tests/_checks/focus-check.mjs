@@ -184,7 +184,7 @@ const assertions = {
     await tabToThirdLink(page);
     const sameHref = await page.evaluate(() => document.activeElement.getAttribute("href"));
     await page.evaluate(() => {
-      document.querySelectorAll("#TOC a").forEach((a) => a.append(document.createElement("span")));
+      document.querySelectorAll("#mobile-toc-sheet a").forEach((a) => a.append(document.createElement("span")));
     });
     await frames(page, 2);
     const kept = await page.evaluate(() => {
@@ -192,7 +192,7 @@ const assertions = {
       return { inSheet: !!active?.closest("#mobile-toc-sheet"), href: active?.getAttribute?.("href") };
     });
     tap(
-      "re-clone keeps focus on the sheet link with the same href",
+      "a change inside the links keeps focus on the same sheet link",
       kept.inSheet && kept.href === sameHref,
       `${kept.inSheet} ${kept.href} vs ${sameHref}`,
     );
@@ -342,9 +342,16 @@ const assertions = {
     };
 
     await openWithKeyboard(page);
+    const second = await page.evaluate(() => {
+      const link = document.querySelectorAll("#mobile-toc-sheet a")[1];
+      link.focus();
+      return link.getAttribute("href");
+    });
     await resize(wide);
     const fromSheet = await focusInToc();
     tap("widening with the sheet open moves focus to a visible TOC link", fromSheet.ok, fromSheet.label);
+    const same = await page.evaluate(() => document.activeElement?.getAttribute("href"));
+    tap("widening with the sheet open keeps focus on the same link", same === second, `${same} vs ${second}`);
 
     await resize(narrow);
     await page.locator(".mobile-toc-pill").focus();
@@ -370,7 +377,6 @@ assertions["repeat-firefox"] = assertions.repeat;
 
 const errors = [];
 const { page, close } = await openPage(htmlPath, {
-  hideNativePill: true,
   browser: fixture.endsWith("-firefox") ? "firefox" : "chromium",
   beforeLoad: (target) => target.on("pageerror", (error) => errors.push(error)),
 });

@@ -65,31 +65,62 @@ const assertions = {
       JSON.stringify(roles),
     );
 
+    const sideLinks = await page.evaluate(() => {
+      window.tocList = document.querySelector("nav#TOC > ul");
+      return window.tocList.querySelectorAll("a").length;
+    });
+    await page.locator(".mobile-toc-pill").click();
     const landmark = await page.evaluate(() => {
       const nav = document.querySelector("#mobile-toc-sheet > nav");
-      return { labelledby: nav?.getAttribute("aria-labelledby"), links: nav?.querySelectorAll("a").length ?? 0 };
+      return {
+        labelledby: nav?.getAttribute("aria-labelledby"),
+        links: nav?.querySelectorAll("a").length ?? 0,
+        moved: nav?.querySelector(":scope > ul") === window.tocList,
+        lists: document.querySelectorAll("nav#TOC ul").length,
+      };
     });
     tap(
       "the link list sits in a navigation landmark labelled by the sheet label",
-      landmark.labelledby === "mobile-toc-sheet-label" && landmark.links > 0,
-      JSON.stringify(landmark),
+      landmark.labelledby === "mobile-toc-sheet-label" && landmark.links === sideLinks && sideLinks > 0,
+      JSON.stringify({ ...landmark, sideLinks }),
     );
-
-    const clean = await page.evaluate(() => {
-      const list = document.querySelector("#mobile-toc-sheet > nav > ul");
-      return (
-        !!list &&
-        !list.matches("[id], [inert]") &&
-        list.querySelectorAll("[id], [inert]").length === 0
-      );
+    tap("the open sheet holds the side list itself, with no copy left behind", landmark.moved && landmark.lists === 0, JSON.stringify(landmark));
+    const duplicates = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
+      return ids.filter((id, index) => ids.indexOf(id) !== index);
     });
-    tap("sheet list has no id or inert", clean);
+    tap("no id is duplicated while the sheet is open", duplicates.length === 0, duplicates.join(", "));
 
-    const counts = await page.evaluate(() => ({
-      sheet: document.querySelectorAll("#mobile-toc-sheet > nav > ul a").length,
-      toc: document.querySelectorAll("nav#TOC > ul a").length,
+    const homeAgain = () =>
+      page.waitForFunction(
+        () => {
+          const toc = document.querySelector("nav#TOC");
+          return window.tocList.parentElement === toc && window.tocList.previousElementSibling?.id === "toc-title";
+        },
+        null,
+        { timeout: 3000 },
+      ).then(() => true, () => false);
+    await page.keyboard.press("Escape");
+    tap("closing the sheet puts the list back under the TOC title", await homeAgain());
+
+    await page.evaluate(() => {
+      const pill = document.querySelector(".mobile-toc-pill");
+      pill.click();
+      document.getElementById("mobile-toc-sheet").close();
+      pill.click();
+    });
+    await page.waitForTimeout(100);
+    const reopened = await page.evaluate(() => ({
+      open: document.getElementById("mobile-toc-sheet").open,
+      inside: !!window.tocList.closest("#mobile-toc-sheet"),
     }));
-    tap("sheet has the same links as the side list", counts.sheet === counts.toc && counts.toc > 0, JSON.stringify(counts));
+    tap("a sheet opened again at once keeps the list", reopened.open && reopened.inside, JSON.stringify(reopened));
+
+    const printed = await page.evaluate(() => {
+      window.dispatchEvent(new Event("beforeprint"));
+      return { open: document.getElementById("mobile-toc-sheet").open, home: !!window.tocList.closest("nav#TOC") };
+    });
+    tap("printing closes the sheet and puts the list back first", !printed.open && printed.home, JSON.stringify(printed));
 
     const labels = await page.evaluate(() => ({
       pill: document.querySelector(".mobile-toc-pill-label")?.textContent.trim(),
@@ -126,8 +157,14 @@ const assertions = {
       link?.focus();
       return { focused: !!link && document.activeElement === link, inert: !!link?.closest("[inert]") };
     });
+    tap("the list is back in the side table of contents after the resize", await page.evaluate(() => !!document.querySelector("nav#TOC > ul a")));
     tap("page content takes focus after the resize", live.focused && !live.inert, JSON.stringify(live));
     tap("no page error", errors.length === 0, errors.join("; "));
+  },
+
+  async native(page) {
+    tap("no pill when Quarto shows its own sheet", (await pillCount(page)) === 0);
+    tap("no sheet when Quarto shows its own sheet", (await page.locator("#mobile-toc-sheet").count()) === 0);
   },
 
   async "no-dialog"(page) {
@@ -181,6 +218,7 @@ const assertions = {
   },
 
   async numbered(page) {
+    await page.locator(".mobile-toc-pill").click();
     const result = await page.evaluate(() => {
       const links = [...document.querySelectorAll("#mobile-toc-sheet a")];
       return { total: links.length, numbered: links.filter((a) => a.querySelector(".header-section-number")).length };
@@ -201,11 +239,11 @@ if (!run) {
 }
 
 const sessions = {
-  page: ["page", "page-wide", "teardown", "no-dialog", "no-main", "nested-main"],
+  page: ["page", "page-wide", "teardown", "native", "no-dialog", "no-main", "nested-main"],
 };
 
 for (const name of sessions[fixture] ?? [fixture]) {
-  const { page, close } = await openPage(htmlPath, { width: name === "page-wide" ? 800 : 375, hideNativePill: true });
+  const { page, close } = await openPage(htmlPath, { width: name === "page-wide" ? 800 : 375 });
   try {
     if (name === "no-main") {
       await page.addInitScript(() => {
@@ -226,6 +264,14 @@ for (const name of sessions[fixture] ?? [fixture]) {
           const wrapper = document.createElement("div");
           main.before(wrapper);
           wrapper.append(main);
+        });
+      });
+      await page.reload({ waitUntil: "load" });
+    }
+    if (name === "native") {
+      await page.addInitScript(() => {
+        document.addEventListener("DOMContentLoaded", () => {
+          document.querySelector("nav#TOC").setAttribute("data-toc-sheet-close-label", "Close table of contents");
         });
       });
       await page.reload({ waitUntil: "load" });

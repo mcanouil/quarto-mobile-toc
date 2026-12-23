@@ -130,6 +130,7 @@ The extension adds no button in these cases:
 - The browser does not support modal dialogs (`HTMLDialogElement.showModal()`).
 - The window is wide enough for Quarto to show the table of contents itself.
   By default that is 768 pixels or more, the `md` breakpoint of the theme (`--bs-breakpoint-md`).
+- Quarto shows its own table of contents button on narrow screens.
 
 The button and the sheet do not print.
 When the reader asks for less motion, the sheet opens with no transition.

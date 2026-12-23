@@ -60,7 +60,7 @@ const setups = {
   "dark-fallback": toggleDark,
 };
 
-const { page, close } = await openPage(htmlPath, { hideNativePill: true });
+const { page, close } = await openPage(htmlPath);
 try {
   await setups[fixture]?.(page);
   await run(page);

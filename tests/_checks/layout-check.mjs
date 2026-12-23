@@ -134,7 +134,7 @@ const assertions = {
       const heading = document.querySelector("section.level2 > h2");
       window.scrollTo(0, heading.getBoundingClientRect().top + window.scrollY - 10);
     });
-    await page.waitForFunction(() => document.querySelector("#mobile-toc-sheet a.active"));
+    await page.waitForFunction(() => document.querySelector("nav#TOC a.active"));
     await openSheet(page);
 
     const highlight = await page.evaluate(() => {
@@ -240,12 +240,7 @@ const assertions = {
     tap("active link is inside the open sheet", visible.found && visible.inside, JSON.stringify(visible));
 
     await page.keyboard.press("Escape");
-    // The local dev Quarto sets the same property inline for its own pill; drop it so only the extension stylesheet is measured.
-    const dropNativePadding = () => page.evaluate(() => document.documentElement.style.removeProperty("scroll-padding-bottom"));
-    const padding = async () => {
-      await dropNativePadding();
-      return page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingBottom);
-    };
+    const padding = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingBottom);
     const pillPadding = await padding();
     tap("root has a bottom scroll padding while the pill exists", !["0px", "auto"].includes(pillPadding), pillPadding);
     await page.evaluate(() => {
@@ -257,7 +252,6 @@ const assertions = {
       const headings = [...document.querySelectorAll("main h2")];
       headings.at(Math.floor(headings.length / 2)).before(target);
     });
-    await dropNativePadding();
     await page.evaluate(() => {
       const target = document.querySelector("#focus-target");
       scrollTo(0, target.getBoundingClientRect().top + scrollY - innerHeight + 10);
@@ -345,7 +339,6 @@ if (!run) {
 
 const collected = { errors: [] };
 const { page, close } = await openPage(htmlPath, {
-  hideNativePill: true,
   beforeLoad: (p) => p.on("pageerror", (error) => collected.errors.push(error.message)),
 });
 try {
