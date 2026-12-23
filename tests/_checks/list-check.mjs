@@ -11,7 +11,7 @@ import { openPage, tap, finish } from "./lib.mjs";
 
 const [, , htmlPath, fixture] = process.argv;
 if (!htmlPath || !fixture) {
-  console.error("Usage: node mirror-check.mjs <html-file> <fixture-name>");
+  console.error("Usage: node list-check.mjs <html-file> <fixture-name>");
   process.exit(2);
 }
 
@@ -39,12 +39,11 @@ const scrollTo = (page, id) =>
 const openSheet = async (page) => {
   await page.locator(".mobile-toc-pill").click();
   await page.locator("#mobile-toc-sheet[open]").waitFor();
-  await frames(page, 3);
 };
 
 const closeSheet = async (page) => {
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() => document.querySelector("#quarto-margin-sidebar nav#TOC > ul, #quarto-sidebar-toc-left nav#TOC > ul"));
+  await page.waitForFunction(() => document.querySelector("#TOC > ul"));
 };
 
 const assertions = {
@@ -165,7 +164,7 @@ const pageOptions = {
 const { page, close } = await openPage(htmlPath, { width: 360, ...pageOptions[fixture] });
 try {
   if (!assertions[fixture]) {
-    console.error(`mirror-check: unknown fixture "${fixture}".`);
+    console.error(`list-check: unknown fixture "${fixture}".`);
     process.exit(2);
   }
   await assertions[fixture](page);

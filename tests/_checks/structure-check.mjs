@@ -105,11 +105,13 @@ const assertions = {
 
     await page.evaluate(() => {
       const pill = document.querySelector(".mobile-toc-pill");
+      const sheet = document.getElementById("mobile-toc-sheet");
       pill.click();
-      document.getElementById("mobile-toc-sheet").close();
+      const closed = new Promise((done) => sheet.addEventListener("close", done, { once: true }));
+      sheet.close();
       pill.click();
+      return closed;
     });
-    await page.waitForTimeout(100);
     const reopened = await page.evaluate(() => ({
       open: document.getElementById("mobile-toc-sheet").open,
       inside: !!window.tocList.closest("#mobile-toc-sheet"),

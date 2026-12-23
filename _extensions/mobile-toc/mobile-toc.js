@@ -159,7 +159,6 @@
       window.addEventListener(
         "beforeprint",
         () => {
-          if (!sheet.open) return;
           sheet.close();
           moveBack();
         },
@@ -272,8 +271,8 @@
       };
 
       return () => {
-        const focused = list.contains(document.activeElement) ? document.activeElement : null;
-        const hadFocus = document.activeElement === pill || sheet.contains(document.activeElement);
+        const focused = document.activeElement;
+        const hadFocus = focused === pill || sheet.contains(focused);
         listeners.abort();
         pendingHash?.abort();
         heightObserver.disconnect();

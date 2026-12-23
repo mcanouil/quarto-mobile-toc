@@ -186,7 +186,6 @@ const assertions = {
     await page.evaluate(() => {
       document.querySelectorAll("#mobile-toc-sheet a").forEach((a) => a.append(document.createElement("span")));
     });
-    await frames(page, 2);
     const kept = await page.evaluate(() => {
       const active = document.activeElement;
       return { inSheet: !!active?.closest("#mobile-toc-sheet"), href: active?.getAttribute?.("href") };
