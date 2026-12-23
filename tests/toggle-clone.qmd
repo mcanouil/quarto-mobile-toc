@@ -10,7 +10,7 @@ _quarto:
         - []
     run:
       extension-test:
-        check: node _checks/mirror-check.mjs "$EXTENSION_TEST_OUTPUT" toggle-clone
+        check: node _checks/list-check.mjs "$EXTENSION_TEST_OUTPUT" toggle-clone
 ---
 
 ## First section

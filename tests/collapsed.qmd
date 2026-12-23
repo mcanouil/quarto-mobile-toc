@@ -8,7 +8,7 @@ _quarto:
   tests:
     run:
       extension-test:
-        check: node _checks/mirror-check.mjs "$EXTENSION_TEST_OUTPUT" collapsed
+        check: node _checks/list-check.mjs "$EXTENSION_TEST_OUTPUT" collapsed
 ---
 
 ## First section

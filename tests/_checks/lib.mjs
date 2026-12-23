@@ -92,7 +92,6 @@ async function connectFirefox() {
  * @param {boolean} [options.rtl=false] Set the document direction to right to left.
  * @param {number} [options.deviceScaleFactor=1] Pixel ratio of the context.
  * @param {"reduce"|"no-preference"} [options.reducedMotion] Motion preference of the context.
- * @param {boolean} [options.hideNativePill=false] Hide the native contents pill of a dev Quarto build.
  * @param {(page: import("playwright").Page) => void} [options.beforeLoad] Called with the page before it loads.
  * @param {"chromium"|"firefox"} [options.browser="chromium"] Engine; Firefox runs on the server at PW_WS_ENDPOINT.
  * @returns {Promise<{page: import("playwright").Page, close: () => Promise<void>}>}
@@ -106,7 +105,6 @@ export async function openPage(
     rtl = false,
     reducedMotion,
     deviceScaleFactor = 1,
-    hideNativePill = false,
     beforeLoad,
     browser: engine = "chromium",
   } = {},
@@ -124,24 +122,6 @@ export async function openPage(
     deviceScaleFactor,
   });
   const page = await context.newPage();
-  if (hideNativePill) {
-    // The local dev Quarto renders its own native contents pill at the same spot; a release Quarto does not.
-    await page.addInitScript(() => {
-      const style = document.createElement("style");
-      style.textContent = ".quarto-toc-pill, .quarto-toc-sheet { display: none !important; }";
-      const attach = () => {
-        if (!document.documentElement) return false;
-        document.documentElement.append(style);
-        return true;
-      };
-      if (!attach()) {
-        const observer = new MutationObserver(() => {
-          if (attach()) observer.disconnect();
-        });
-        observer.observe(document, { childList: true });
-      }
-    });
-  }
   await beforeLoad?.(page);
   await page.goto(url, { waitUntil: "load" });
   if (rtl) {
