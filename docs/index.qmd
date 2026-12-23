@@ -107,7 +107,7 @@ format:
 
 Open the page in a window narrower than 768 pixels, the default `md` breakpoint of the theme.
 The button shows the title of the table of contents, for example "On this page".
-If the screen is 400 pixels wide or less, the button shows its icon only.
+If the screen is 400 pixels wide or less, the button shows its icon only, and screen readers still read the title.
 Select the button to open the sheet.
 Select a heading to close the sheet and go to that heading.
 

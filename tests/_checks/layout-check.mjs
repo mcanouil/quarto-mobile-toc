@@ -69,25 +69,18 @@ const assertions = {
     const shadow = await pillStyle(page, "boxShadow");
     tap("pill shadow defaults to the built-in shadow", shadow === "rgba(0, 0, 0, 0.15) 0px 2px 8px 0px", shadow);
 
-    const label = () =>
-      page.locator(".mobile-toc-pill-label").evaluate((el) => {
-        const { width, height } = el.getBoundingClientRect();
-        return { width, height };
-      });
-    const small = await label();
+    const label = page.locator(".mobile-toc-pill-label");
+    const small = await label.boundingBox();
     tap("pill shows its icon only on a phone", small.width <= 1 && small.height <= 1, JSON.stringify(small));
     tap("pill is a 44px square on a phone", Math.abs(box.width - 44) < 0.5 && Math.abs(box.height - 44) < 0.5, JSON.stringify(box));
-    const icon = await page.locator(".mobile-toc-pill > i").evaluate((el) => {
-      const { left, right } = el.getBoundingClientRect();
-      const pill = el.parentElement.getBoundingClientRect();
-      return { before: left - pill.left, after: pill.right - right };
-    });
-    tap("icon is in the middle of the small pill", Math.abs(icon.before - icon.after) < 1, JSON.stringify(icon));
-    const name = await page.locator(".mobile-toc-pill-label").textContent();
+    const icon = await page.locator(".mobile-toc-pill > i").boundingBox();
+    const gaps = [icon.x - box.left, box.right - icon.x - icon.width];
+    tap("icon is in the middle of the small pill", Math.abs(gaps[0] - gaps[1]) < 1, gaps.join(" and "));
+    const name = await label.textContent();
     const named = await page.getByRole("button", { name, exact: true }).count();
     tap("small pill keeps its label as its name", name.length > 0 && named === 1, `${named} buttons with the name ${name}`);
     await page.setViewportSize({ width: 430, height: 667 });
-    const full = await label();
+    const full = await label.boundingBox();
     tap("pill shows its label on a wider screen", full.width > 20 && full.height > 5, JSON.stringify(full));
     await page.setViewportSize({ width: 375, height: 667 });
 
@@ -319,7 +312,6 @@ const assertions = {
         el.focus({ focusVisible: true });
         return getComputedStyle(el).outlineColor;
       });
-    await page.keyboard.press("Tab");
     const pillRing = await ring(".mobile-toc-pill");
     tap("pill focus ring follows --mobile-toc-pill-focus", pillRing === "rgb(10, 11, 12)", pillRing);
     await openSheet(page);

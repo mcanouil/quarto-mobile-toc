@@ -80,9 +80,6 @@ format:
 
 : Custom properties you can set. {.striped .hover tbl-colwidths="[28,22,50]"}
 
-If the screen is 400 pixels wide or less, the button shows its icon only, so that it covers less text.
-Screen readers still read its label.
-
 To move the button away from another element, such as a chat bubble, change the two inset properties.
 
 The script sets five more properties on `:root`: `--mobile-toc-offset-x`, `--mobile-toc-offset-y`, `--mobile-toc-offset-left`, `--mobile-toc-pill-height` and `--mobile-toc-back-to-top-height`.
