@@ -70,6 +70,7 @@ format:
 | `--mobile-toc-edge` | `--bs-border-color` | Colour of the borders. |
 | `--mobile-toc-active-bg` | 15% of the accent colour mixed into the background | Background of the current section in the sheet. |
 | `--mobile-toc-accent` | `--bs-link-color` | Colour of the bar beside the current section and of the keyboard focus ring. |
+| `--mobile-toc-pill-focus` | `--mobile-toc-accent` | Colour of the keyboard focus ring of the button. |
 | `--mobile-toc-radius` | `--bs-border-radius-lg` | Radius of the top corners of the sheet. |
 | `--mobile-toc-shadow` | `0 2px 8px rgba(0, 0, 0, 0.15)` | Shadow of the button. |
 | `--mobile-toc-sheet-shadow` | `0 -4px 18px rgba(0, 0, 0, 0.18)` | Shadow of the sheet. |
@@ -78,6 +79,9 @@ format:
 | `--mobile-toc-inset-block` | `1rem` | Distance from the button to the bottom edge of the screen. |
 
 : Custom properties you can set. {.striped .hover tbl-colwidths="[28,22,50]"}
+
+If the screen is 400 pixels wide or less, the button shows its icon only, so that it covers less text.
+Screen readers still read its label.
 
 To move the button away from another element, such as a chat bubble, change the two inset properties.
 
