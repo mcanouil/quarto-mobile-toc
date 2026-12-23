@@ -8,6 +8,8 @@ format:
           <style>
             :root {
               --mobile-toc-bg: rgb(1, 2, 3);
+              --mobile-toc-accent: rgb(13, 14, 15);
+              --mobile-toc-pill-focus: rgb(10, 11, 12);
               --mobile-toc-inset-inline: 40px;
               --mobile-toc-shadow: 1px 2px 3px rgb(1, 2, 3);
               --mobile-toc-sheet-shadow: 0 -1px 2px rgb(4, 5, 6);

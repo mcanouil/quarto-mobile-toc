@@ -78,9 +78,9 @@ The pictures show the button, and the open sheet with the current section highli
 
 ::: {layout-ncol=4}
 
-![Button, light](assets/gallery/phone-html-light.png){group="html" fig-alt="The top of a phone-width page titled A walker's field guide, light colour scheme, with the On this page button floating in the bottom right corner over the text of the Planning the route section." width="390" height="844" loading="lazy"}
+![Button, light](assets/gallery/phone-html-light.png){group="html" fig-alt="The top of a phone-width page titled A walker's field guide, light colour scheme, with the round contents button, an icon with no text, in the bottom right corner over the text of the Planning the route section." width="390" height="844" loading="lazy"}
 
-![Button, dark](assets/gallery/phone-html-dark.png){group="html" fig-alt="The same page in the dark colour scheme: the title A walker's field guide and the Planning the route section, with the On this page button in the bottom right corner." width="390" height="844" loading="lazy"}
+![Button, dark](assets/gallery/phone-html-dark.png){group="html" fig-alt="The same page in the dark colour scheme: the title A walker's field guide and the Planning the route section, with the round contents button in the bottom right corner." width="390" height="844" loading="lazy"}
 
 ![Sheet, light](assets/gallery/phone-sheet-html-light.png){group="html" fig-alt="In the light colour scheme, a sheet titled On this page covers the lower two thirds of the dimmed page, with a close button and the list of headings from Planning the route to Sharing the route, and the current section, Packing the bag, highlighted." width="390" height="844" loading="lazy"}
 
@@ -107,6 +107,7 @@ format:
 
 Open the page in a window narrower than 768 pixels, the default `md` breakpoint of the theme.
 The button shows the title of the table of contents, for example "On this page".
+If the screen is 400 pixels wide or less, the button shows its icon only, and screen readers still read the title.
 Select the button to open the sheet.
 Select a heading to close the sheet and go to that heading.
 

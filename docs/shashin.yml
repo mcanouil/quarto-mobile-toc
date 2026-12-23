@@ -14,7 +14,7 @@ shots:
     kind: video
     viewport: {width: 390, height: 844}
     aria-label: "A phone page scrolls down, the contents button opens a sheet, and a selected heading closes it."
-    description: "A phone-width page about a walk shows the first section, with a colour scheme switch at the top right. The page scrolls down. The contents button at the bottom right, labelled On this page, opens a bottom sheet with a close button at its top right and the list of headings, and the section being read is highlighted. The reader selects the Staying safe heading. The sheet closes and the page jumps to that section."
+    description: "A phone-width page about a walk shows the first section, with a colour scheme switch at the top right. The page scrolls down. The round contents button at the bottom right, an icon with no text, opens a bottom sheet with a close button at its top right and the list of headings, and the section being read is highlighted. The reader selects the Staying safe heading. The sheet closes and the page jumps to that section."
     steps:
       - wait: 1000
       - scroll: 1500
