@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0 (2026-12-23)
+
 - feat: Add the `--mobile-toc-pill-focus` property for the colour of the focus ring of the button. It defaults to `--mobile-toc-accent`, as before.
 - fix: Show the button as an icon only on screens up to 400 pixels wide, so it covers less text. Screen readers still read its label.
 
