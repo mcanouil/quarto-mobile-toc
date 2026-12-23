@@ -10,4 +10,4 @@ repository-code: "https://github.com/mcanouil/quarto-mobile-toc"
 url: "https://m.canouil.dev/quarto-mobile-toc/"
 license: "MIT License"
 date-released: "2026-12-23"
-version: 0.3.1
+version: 0.4.0
