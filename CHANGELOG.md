@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- fix: Keep the page complete when the `mobile-toc-close` text holds HTML such as `<!--` or `<script>`.
+- fix: Keep the page complete when the `mobile-toc-close` text holds HTML such as `<!--` or `<script>`. (#39)
 
 ## 0.4.0 (2026-12-23)
 
