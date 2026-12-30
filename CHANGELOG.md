@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: Keep the page complete when the `mobile-toc-close` text holds HTML such as `<!--` or `<script>`.
+
 ## 0.4.0 (2026-12-23)
 
 - feat: Add the `--mobile-toc-pill-focus` property for the colour of the focus ring of the button. It defaults to `--mobile-toc-accent`, as before.
