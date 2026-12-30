@@ -24,6 +24,33 @@ const assertions = {
     const visible = (await pill.count()) > 0 && (await pill.isVisible());
     tap("pill is visible at 375px", visible);
   },
+
+  // Markup in the close label or in a heading stays text, and the page is complete.
+  async "label-markup"(page) {
+    const pill = page.locator(".mobile-toc-pill");
+    tap("pill is visible at 375px", (await pill.count()) === 1 && (await pill.isVisible()));
+    if ((await pill.count()) !== 1) return;
+    await pill.click();
+
+    const sheet = page.locator(".mobile-toc-sheet");
+    const label = await sheet.locator(".mobile-toc-close").getAttribute("aria-label");
+    tap("close label is the text as written", label === "Close <!--<script><img src=x onerror=alert(1)>", `got ${label}`);
+
+    const links = await sheet.locator("nav a").allTextContents();
+    tap(
+      "markup in a heading stays text",
+      links[0]?.trim() === "A heading with <!--, <script> and <img onerror>",
+      `got ${links[0]}`,
+    );
+    const formatted = sheet.locator("nav a").nth(1);
+    tap(
+      "formatting in a heading is kept",
+      (await formatted.locator("em, strong, code").count()) === 3,
+      await formatted.innerHTML(),
+    );
+    const injected = await sheet.locator("script, img").count();
+    tap("sheet holds no script or image element", injected === 0, `found ${injected}`);
+  },
 };
 
 const run = assertions[fixture];

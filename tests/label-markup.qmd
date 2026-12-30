@@ -1,0 +1,24 @@
+---
+title: "Mobile TOC label with markup"
+format: html
+toc: true
+language:
+  mobile-toc-close: "Close <!--<script><img src=x onerror=alert(1)>"
+_quarto:
+  tests:
+    html:
+      ensureFileRegexMatches:
+        - ['"close":"Close \\u003c!--\\u003cscript\\u003e\\u003cimg src=x onerror=alert\(1\)\\u003e"']
+        - []
+    run:
+      extension-test:
+        check: node _checks/smoke-check.mjs "$EXTENSION_TEST_OUTPUT" label-markup
+---
+
+## A heading with `<!--`, `<script>` and `<img onerror>`
+
+Lorem ipsum dolor sit amet.
+
+## A heading with *emphasis*, **strong** and `code`
+
+Ut enim ad minim veniam.
