@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: A wrong option no longer makes Quarto 2 end with an error. Both versions of Quarto now show a warning and write the page. (#44)
+
 ## 0.4.2 (2026-12-31)
 
 - fix: Add the contents button on Quarto 2, where the filter added nothing to pages with a table of contents. (#42)
