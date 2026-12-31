@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- fix: Add the contents button on Quarto 2, where the filter added nothing to pages with a table of contents.
+- fix: Add the contents button on Quarto 2, where the filter added nothing to pages with a table of contents. (#42)
 
 ## 0.4.1 (2026-12-30)
 
