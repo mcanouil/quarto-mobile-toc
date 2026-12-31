@@ -127,6 +127,7 @@ The extension adds no button in these cases:
 - The format is not HTML with Bootstrap, for example Reveal.js, PDF, Typst or Word.
 - The page has `toc: false`, or has no table of contents.
 - The table of contents is in the body of the page, with `toc-location: body`, `left-body` or `right-body`.
+  Quarto 2 puts a `left-body` or `right-body` table of contents in the sidebar, so the page gets a button there.
 - The table of contents has fewer than two links.
 - The browser does not support modal dialogs (`HTMLDialogElement.showModal()`).
 - The window is wide enough for Quarto to show the table of contents itself.

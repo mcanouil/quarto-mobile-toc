@@ -1,0 +1,20 @@
+---
+title: "Table of contents set under the format"
+format:
+  html:
+    toc: true
+_quarto:
+  tests:
+    html:
+      ensureFileRegexMatches:
+        - ['id="mobile-toc-options"', 'mobile-toc\.js']
+        - []
+---
+
+## First section
+
+Lorem ipsum dolor sit amet.
+
+## Second section
+
+Ut enim ad minim veniam.
