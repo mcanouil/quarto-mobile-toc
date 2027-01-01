@@ -2,8 +2,20 @@
 title: "Home"
 _quarto:
   tests:
+    html:
+      ensureFileRegexMatches:
+        - ['mobile-toc\.js']
+        - []
     run:
-      skip: "rendered by _checks/projects.sh as a website project"
+      extension-test:
+        check: |-
+          site="$(dirname "$EXTENSION_TEST_OUTPUT")"
+          status=0
+          node _checks/website-check.mjs "$site/index.html" website || status=1
+          node _checks/axe-check.mjs "$site/index.html" website || status=1
+          node _checks/website-check.mjs "$site/index.html" page-end || status=1
+          node _checks/overflow-check.mjs "$site/overflow.html" website-overflow || status=1
+          exit "$status"
 ---
 
 ## Home section 1

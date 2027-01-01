@@ -34,24 +34,16 @@ local report = require('report')
 local conformance = require('conformance')
 local render = require('render')
 local generate = require('generate')
+local unit = require('unit')
 local stage = require('stage')
+local shard = require('shard')
 local schema = require('schema')
 
 --- The version the extension manifest declares. The release workflow rewrites
 --- `_extension.yml`, and nothing rewrites a constant, so a constant here goes
 --- stale at the first release and tells the catalogue the wrong thing.
-local VERSION = (function()
-  local text = util.read_file(pandoc.path.join({ script_dir, '_extension.yml' }))
-  if not text then
-    return 'unknown'
-  end
-  local ok, parsed = pcall(schema._parse_yaml_text, text)
-  if not ok or type(parsed) ~= 'table' or parsed.version == nil then
-    return 'unknown'
-  end
-  return tostring(parsed.version)
-end)()
-local LAYERS = { conformance = true, render = true, smoke = true }
+local VERSION = conformance.manifest_version(script_dir) or 'unknown'
+local LAYERS = { conformance = true, unit = true, render = true, smoke = true }
 
 local USAGE = [[
 Test a Quarto extension.
@@ -62,7 +54,11 @@ Usage:
 Options:
   --root <dir>          Repository root. Default: the parent of the tests directory.
   --tests <dir>         Tests directory. Default: detected from this script's location.
-  --layer <name>        conformance, render or smoke. Repeatable. Default: all.
+  --layer <name>        conformance, unit, render or smoke. Repeatable. Default: all.
+  --shard <i>/<n>       Run share i of n of the test documents. Default: all.
+                        Only the first share runs the other layers.
+  --filter <glob>       Run the render cases of the matching documents only.
+                        `*` matches any run of characters and `?` matches one.
   --severity <level>    strict or lenient. Default: strict.
   --max-generated <n>   Cap generated documents per extension. Default: 200.
   --keep-generated      Leave the generated documents in place for inspection.
@@ -70,6 +66,7 @@ Options:
   --tap <path>          Write TAP 13. `-` means stdout. Default: stdout.
   --list                Print the plan and run nothing.
   --stage               Stage the extension, print the documents q2 can test, and stop.
+  --q2-marked <file>    With --stage, write the documents with a `q2` mark to a file.
   --unstage             Remove the staged extension, and stop.
   --quiet               Suppress the human summary on stderr.
   --version             Print the framework version.
@@ -119,6 +116,20 @@ local function parse_args(argv)
         return nil, string.format('unknown layer `%s`', tostring(name))
       end
       options.layers[#options.layers + 1] = name
+    elseif flag == '--shard' then
+      local text = value()
+      if text then
+        local parsed, err = shard.parse(text)
+        if not parsed then
+          return nil, err
+        end
+        options.shard = parsed
+      end
+    elseif flag == '--filter' then
+      if options.filter then
+        return nil, '`--filter` can be given once only'
+      end
+      options.filter = value()
     elseif flag == '--severity' then
       local level = value()
       if level ~= 'strict' and level ~= 'lenient' then
@@ -141,6 +152,8 @@ local function parse_args(argv)
       options.list = true
     elseif flag == '--stage' then
       options.stage = true
+    elseif flag == '--q2-marked' then
+      options.q2_marked = value()
     elseif flag == '--unstage' then
       options.unstage = true
     elseif flag == '--quiet' then
@@ -161,8 +174,28 @@ local function parse_args(argv)
   if options.stage and options.unstage then
     return nil, '`--stage` and `--unstage` cannot be used together'
   end
+  if options.q2_marked and not options.stage then
+    return nil, '`--q2-marked` needs `--stage`'
+  end
+  if options.shard and (options.stage or options.unstage) then
+    return nil, '`--shard` cannot be used with `--stage` or `--unstage`'
+  end
+  if options.filter then
+    if options.shard then
+      return nil, '`--filter` cannot be used with `--shard`'
+    end
+    if options.stage or options.unstage then
+      return nil, '`--filter` cannot be used with `--stage` or `--unstage`'
+    end
+    for _, name in ipairs(options.layers) do
+      if name ~= 'render' then
+        return nil, '`--filter` runs the render layer only'
+      end
+    end
+    options.layers = { 'render' }
+  end
   if #options.layers == 0 then
-    options.layers = { 'conformance', 'render', 'smoke' }
+    options.layers = { 'conformance', 'unit', 'render', 'smoke' }
   end
   return options, nil
 end
@@ -195,7 +228,8 @@ end
 --- Detect the Quarto version and channel.
 --- @return table
 local function quarto_environment()
-  local code, output = util.capture('quarto --version')
+  -- Only the version on standard output is read, as for `quarto inspect`.
+  local code, output = util.capture('{ quarto --version 2> /dev/null; }')
   local version = util.trim(output)
   if code ~= 0 then
     version = 'unknown'
@@ -338,6 +372,8 @@ end
 --- Standard output holds only the absolute path of each selected document,
 --- one for each line, so a caller can pass it to q2 as it is. Everything else
 --- goes to standard error. The staged copy is left in place for q2 to use.
+--- With `--q2-marked`, the documents with a `q2` mark go to that file, one
+--- line for each: the absolute path, a tab, and the reason.
 --- @param options table
 --- @return integer exit code
 local function stage_for_q2(options)
@@ -348,16 +384,28 @@ local function stage_for_q2(options)
   end
 
   local records = render.q2_documents(options, load_test_descriptors(options))
-  local included = 0
+  local included, marked = 0, {}
   for _, record in ipairs(records) do
     if record.included then
       included = included + 1
       io.stdout:write(record.absolute, '\n')
+    elseif record.marked then
+      -- One line for each document, whatever the reason holds.
+      local reason = record.reason:gsub('[\t\r\n]+', ' ')
+      marked[#marked + 1] = record.absolute .. '\t' .. reason .. '\n'
+      io.stderr:write(string.format('marked %s: %s\n', record.relative, reason))
     else
       io.stderr:write(string.format('skip %s: %s\n', record.relative, record.reason))
     end
   end
   io.stderr:write(string.format('%d of %d documents go to q2\n', included, #records))
+  if options.q2_marked then
+    local written, write_err = util.write_file(options.q2_marked, table.concat(marked))
+    if not written then
+      io.stderr:write('error: cannot write the marked documents: ' .. tostring(write_err) .. '\n')
+      return 2
+    end
+  end
   return 0
 end
 
@@ -384,11 +432,15 @@ local function main(argv)
   end
 
   if options.unstage then
-    stage.unstage(options.tests)
+    stage.unstage(options.tests, render.project_dirs(render.discover(options.root, options.tests)))
     return 0
   end
   if options.stage then
     return stage_for_q2(options)
+  end
+  if options.filter and #render.filter(render.discover(options.root, options.tests), options.filter) == 0 then
+    io.stderr:write(string.format('error: no document matches `--filter %s`\n', options.filter))
+    return 2
   end
 
   local results = report.new({
@@ -404,6 +456,12 @@ local function main(argv)
   if options.list then
     io.write(string.format('root:     %s\ntests:    %s\nlayers:   %s\nseverity: %s\n',
       options.root, options.tests, table.concat(options.layers, ', '), options.severity))
+    if options.shard then
+      io.write(string.format('shard:    %d/%d\n', options.shard.index, options.shard.count))
+    end
+    if options.filter then
+      io.write('filter:   ', options.filter, '\n')
+    end
     for _, ext in ipairs(conformance.discover(options.root)) do
       io.write('extension: ', ext.name, '\n')
     end
@@ -414,10 +472,14 @@ local function main(argv)
     report.add(results, entry)
   end
 
+  local function runs(layer)
+    return util.contains(options.layers, layer) and (layer == 'render' or shard.is_first(options.shard))
+  end
+
   local extensions = {}
-  if util.contains(options.layers, 'conformance') then
+  if runs('conformance') then
     extensions = conformance.run(options, emit)
-  elseif util.contains(options.layers, 'smoke') then
+  elseif runs('smoke') then
     -- The smoke layer generates from the schema, so it has to be loaded even
     -- when the layer that reports on it was not asked for.
     extensions = conformance.load(options.root)
@@ -425,12 +487,30 @@ local function main(argv)
     extensions = conformance.discover(options.root)
   end
 
-  if util.contains(options.layers, 'render') then
+  if runs('unit') then
+    unit.run(options, emit)
+  end
+
+  if runs('render') then
     render.run(options, load_test_descriptors(options), emit)
   end
 
-  if util.contains(options.layers, 'smoke') then
+  if runs('smoke') then
     run_smoke(options, extensions, load_test_descriptors(options), emit)
+  end
+
+  if options.shard and #results.cases == 0 then
+    local layer = util.contains(options.layers, 'render') and 'render' or options.layers[1]
+    emit({
+      id = layer .. '/shard',
+      layer = layer,
+      status = 'skip',
+      failure = {
+        stage = 'discover',
+        reason = 'empty-shard',
+        message = string.format('shard %d/%d has no case to run', options.shard.index, options.shard.count),
+      },
+    })
   end
 
   local names = {}

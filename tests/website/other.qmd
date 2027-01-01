@@ -1,9 +1,5 @@
 ---
 title: "Other page with a longer title"
-_quarto:
-  tests:
-    run:
-      skip: "rendered by _checks/projects.sh as a website project"
 ---
 
 ## Other section 1

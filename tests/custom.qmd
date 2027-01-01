@@ -3,19 +3,6 @@ title: "Mobile TOC custom properties"
 format:
   html:
     toc: true
-    include-in-header:
-      - text: |
-          <style>
-            :root {
-              --mobile-toc-bg: rgb(1, 2, 3);
-              --mobile-toc-accent: rgb(13, 14, 15);
-              --mobile-toc-pill-focus: rgb(10, 11, 12);
-              --mobile-toc-inset-inline: 40px;
-              --mobile-toc-shadow: 1px 2px 3px rgb(1, 2, 3);
-              --mobile-toc-sheet-shadow: 0 -1px 2px rgb(4, 5, 6);
-              --mobile-toc-backdrop: rgb(7, 8, 9);
-            }
-          </style>
 _quarto:
   tests:
     html:
@@ -26,6 +13,20 @@ _quarto:
       extension-test:
         check: node _checks/layout-check.mjs "$EXTENSION_TEST_OUTPUT" custom
 ---
+
+```{=html}
+<style>
+  :root {
+    --mobile-toc-bg: rgb(1, 2, 3);
+    --mobile-toc-accent: rgb(13, 14, 15);
+    --mobile-toc-pill-focus: rgb(10, 11, 12);
+    --mobile-toc-inset-inline: 40px;
+    --mobile-toc-shadow: 1px 2px 3px rgb(1, 2, 3);
+    --mobile-toc-sheet-shadow: 0 -1px 2px rgb(4, 5, 6);
+    --mobile-toc-backdrop: rgb(7, 8, 9);
+  }
+</style>
+```
 
 ## First section
 

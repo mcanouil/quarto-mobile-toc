@@ -5,8 +5,13 @@ toc: true
 toc-location: right-body
 _quarto:
   tests:
+    html:
+      ensureFileRegexMatches:
+        - ['mobile-toc\.js']
+        - []
     run:
       extension-test:
+        q2: "toc-location: right-body is not supported yet (Q-13-8), also without this extension"
         check: node _checks/structure-check.mjs "$EXTENSION_TEST_OUTPUT" right-body
 ---
 

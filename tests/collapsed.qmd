@@ -6,6 +6,10 @@ toc-depth: 3
 toc-expand: false
 _quarto:
   tests:
+    html:
+      ensureFileRegexMatches:
+        - ['mobile-toc\.js']
+        - []
     run:
       extension-test:
         check: node _checks/list-check.mjs "$EXTENSION_TEST_OUTPUT" collapsed
