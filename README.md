@@ -44,9 +44,9 @@ A page that sets `enabled: true` turns it on again.
 
 ## Development
 
-Run the extension tests with `quarto pandoc lua tests/_extensions/*/extension-test/run.lua`.
-CI runs only that command.
-Also run `tests/_checks/projects.sh` locally, because the website and book checks do not run in CI.
+Run `npm ci` and `npx playwright install chromium` in `tests/` once, because some tests check the page in a browser.
+Then run the extension tests with `quarto pandoc lua tests/_extensions/*/extension-test/run.lua`.
+CI runs the same tests, which include the website and book checks.
 
 ## Licence
 
