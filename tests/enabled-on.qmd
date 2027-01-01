@@ -1,0 +1,22 @@
+---
+title: "Switch turned on"
+format: html
+toc: true
+extensions:
+  mobile-toc:
+    enabled: true
+_quarto:
+  tests:
+    html:
+      ensureFileRegexMatches:
+        - ['id="mobile-toc-options"', 'mobile-toc\.js']
+        - []
+---
+
+## First section
+
+Lorem ipsum dolor sit amet.
+
+## Second section
+
+Ut enim ad minim veniam.

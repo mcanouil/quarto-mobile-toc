@@ -12,6 +12,7 @@ _quarto:
         - []
     run:
       extension-test:
+        q2: "q2 reads a language value as markdown and drops an HTML comment before a filter sees it"
         check: node _checks/smoke-check.mjs "$EXTENSION_TEST_OUTPUT" label-markup
 ---
 

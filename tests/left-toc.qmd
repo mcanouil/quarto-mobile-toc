@@ -5,6 +5,10 @@ toc: true
 toc-location: left
 _quarto:
   tests:
+    html:
+      ensureFileRegexMatches:
+        - ['mobile-toc\.js']
+        - []
     run:
       extension-test:
         check: node _checks/structure-check.mjs "$EXTENSION_TEST_OUTPUT" left-toc && node _checks/focus-check.mjs "$EXTENSION_TEST_OUTPUT" breakpoint

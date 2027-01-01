@@ -1,8 +1,22 @@
 ---
 _quarto:
   tests:
+    html:
+      ensureFileRegexMatches:
+        - ['mobile-toc\.js']
+        - []
     run:
-      skip: "rendered by _checks/projects.sh as a book project"
+      extension-test:
+        check: |-
+          site="$(dirname "$EXTENSION_TEST_OUTPUT")"
+          status=0
+          node _checks/structure-check.mjs "$site/second.html" page || status=1
+          node _checks/focus-check.mjs "$site/second.html" focus || status=1
+          node _checks/layout-check.mjs "$site/second.html" page || status=1
+          node _checks/layout-check.mjs "$site/second.html" forced-colours || status=1
+          node _checks/layout-check.mjs "$site/index.html" end || status=1
+          node _checks/axe-check.mjs "$site/second.html" book || status=1
+          exit "$status"
 ---
 
 # First chapter

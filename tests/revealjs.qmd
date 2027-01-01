@@ -6,8 +6,8 @@ _quarto:
   tests:
     revealjs:
       ensureFileRegexMatches:
-        - []
-        - ['mobile-toc-options']
+        - ['Lorem ipsum dolor sit amet']
+        - ['mobile-toc']
 ---
 
 ## First slide

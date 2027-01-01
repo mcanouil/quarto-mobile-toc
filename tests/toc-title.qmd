@@ -5,6 +5,10 @@ toc: true
 toc-title: "Sur cette page"
 _quarto:
   tests:
+    html:
+      ensureFileRegexMatches:
+        - ['mobile-toc\.js']
+        - []
     run:
       extension-test:
         check: node _checks/structure-check.mjs "$EXTENSION_TEST_OUTPUT" toc-title

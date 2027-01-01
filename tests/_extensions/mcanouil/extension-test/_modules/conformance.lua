@@ -10,6 +10,8 @@
 
 local util = require('util')
 local schema = require('schema')
+local documents = require('documents')
+local coverage = require('coverage')
 
 local M = {}
 
@@ -122,6 +124,45 @@ local function advisory(id, message)
   }
 end
 
+--- Emit each validator warning of a case as an advisory of its own.
+--- An undeclared key under `additionalProperties: false` is a warning, not
+--- an error, so a check that read only the errors would report nothing.
+--- @param id string the id of the case the warnings belong to
+--- @param warnings table|nil
+--- @param emit function(case)
+local function emit_warnings(id, warnings, emit)
+  for index, warning in ipairs(util.sorted_messages(warnings or {})) do
+    emit(advisory(string.format('%s/warning/%d', id, index), warning))
+  end
+end
+
+--- Validate a value against one descriptor, and keep the faults of the
+--- schema apart from the faults of the value.
+--- A boolean keyword written as `yes` or `no` is a fault of the descriptor,
+--- and the validator reports it as an error with the keyword `schema`. A
+--- check of a default, an example or a `const` must not blame the value for it.
+--- @param values table
+--- @param descriptors table
+--- @return boolean valid true when no error other than a schema fault is found
+--- @return table errors the messages of those other errors
+--- @return table warnings
+--- @return table faults the schema faults, each {path, message}
+local function probe(values, descriptors)
+  local _, _, warnings, _, findings = schema.validate(values, descriptors, { unknown = 'ignore' })
+  local errors, faults = {}, {}
+  for _, finding in ipairs(findings or {}) do
+    if finding.severity ~= 'warning' then
+      if finding.keyword == 'schema' then
+        faults[#faults + 1] = finding
+      else
+        local text = finding.path and (finding.path .. ': ' .. finding.message) or finding.message
+        errors[#errors + 1] = text
+      end
+    end
+  end
+  return #errors == 0, errors, warnings, faults
+end
+
 --- Check one extension's `_extension.yml`.
 --- @param ext table {name, dir}
 --- @param manifest_schema table descriptors from manifest-schema.yml
@@ -148,9 +189,7 @@ local function check_manifest(ext, manifest_schema, emit)
   else
     emit(case(id, 'pass'))
   end
-  for index, warning in ipairs(util.sorted_messages(warnings)) do
-    emit(advisory(string.format('%s/warning/%d', id, index), warning))
-  end
+  emit_warnings(id, warnings, emit)
 
   local contributes = parsed.contributes
   if type(contributes) == 'table' then
@@ -262,7 +301,7 @@ local function check_schema(ext, severity, emit)
   -- type contradicts its own declaration surfaces, and it is the check that
   -- protects every extension reading its defaults back out of the schema.
   local empty_id = 'conformance/defaults/' .. ext.name
-  local valid, errors = schema.validate({}, loaded.options, { unknown = 'ignore' })
+  local valid, errors, warnings = probe({}, loaded.options)
   if valid then
     emit(case(empty_id, 'pass'))
   else
@@ -270,6 +309,7 @@ local function check_schema(ext, severity, emit)
       'an empty configuration is rejected by the schema: ' .. table.concat(util.sorted_messages(errors), ' | '),
       'conformance', 'defaults-invalid'))
   end
+  emit_warnings(empty_id, warnings, emit)
 
   return loaded
 end
@@ -335,21 +375,24 @@ function M.check_descriptors(ext, loaded, severity, emit)
     -- that has drifted from the constraint beside it.
     if type(descriptor.examples) == 'table' then
       for index, example in ipairs(descriptor.examples) do
-        local valid = schema.validate({ probe = example }, { probe = descriptor }, { unknown = 'ignore' })
+        local example_id = 'conformance/example/' .. ext.name .. '/' .. path .. '/' .. index
+        local valid, _, warnings = probe({ probe = example }, { probe = descriptor })
         if not valid then
-          fail('conformance/example/' .. ext.name .. '/' .. path .. '/' .. index,
+          fail(example_id,
             string.format('`%s.examples[%d]` does not satisfy its own descriptor', path, index),
             'example-invalid')
         end
+        emit_warnings(example_id, warnings, emit)
       end
     end
 
     if descriptor.const ~= nil then
-      local valid = schema.validate({ probe = descriptor.const }, { probe = descriptor }, { unknown = 'ignore' })
+      local const_id = 'conformance/const/' .. ext.name .. '/' .. path
+      local valid, _, warnings = probe({ probe = descriptor.const }, { probe = descriptor })
       if not valid then
-        fail('conformance/const/' .. ext.name .. '/' .. path,
-          string.format('`%s.const` does not satisfy its own descriptor', path), 'const-invalid')
+        fail(const_id, string.format('`%s.const` does not satisfy its own descriptor', path), 'const-invalid')
       end
+      emit_warnings(const_id, warnings, emit)
     end
 
     if type(descriptor.properties) == 'table' then
@@ -362,17 +405,38 @@ function M.check_descriptors(ext, loaded, severity, emit)
     end
   end
 
+  -- The validator walks the nested descriptors itself, so the faults are
+  -- read once for each top-level descriptor, and each is reported at its path.
+  local function check_faults(path, descriptor)
+    if type(descriptor) ~= 'table' then
+      return
+    end
+    local _, _, _, faults = probe({}, { probe = descriptor })
+    for _, fault in ipairs(faults) do
+      local fault_path = path .. tostring(fault.path or 'probe'):sub(#'probe' + 1)
+      -- One descriptor can carry several faults, so the keyword keeps each id apart.
+      local keyword = tostring(fault.message):match('^schema declares "([^"]+)"') or 'keyword'
+      fail('conformance/keyword-value/' .. ext.name .. '/' .. fault_path .. '/' .. keyword,
+        string.format('`%s`: %s', fault_path, fault.message), 'keyword-not-boolean')
+    end
+  end
+
   local function check_map(section, map)
     if type(map) ~= 'table' then
       return
     end
     for _, key in ipairs(schema.key_order(map)) do
       check_descriptor(section .. '.' .. key, map[key])
+      check_faults(section .. '.' .. key, map[key])
     end
   end
 
   check_map('options', loaded.options)
   check_map('classes', loaded.classes)
+  for _, language in ipairs(schema.key_order(loaded.cells or {})) do
+    local entry = loaded.cells[language]
+    check_map('cells.' .. language, type(entry) == 'table' and entry.options or nil)
+  end
 
   for _, name in ipairs(schema.key_order(loaded.formats or {})) do
     check_map('formats.' .. name, loaded.formats[name])
@@ -405,6 +469,7 @@ function M.check_descriptors(ext, loaded, severity, emit)
             'argument-unnamed')
         else
           check_descriptor('shortcodes.' .. name .. '.arguments.' .. argument.name, argument)
+          check_faults('shortcodes.' .. name .. '.arguments.' .. argument.name, argument)
         end
       end
 
@@ -433,18 +498,28 @@ local DEPENDENCIES_FILE = '_dependencies.yml'
 --- The manifest format version this runner reads.
 local DEPENDENCIES_VERSION = 1
 
---- The keys a source declaration may carry.
+--- The keys the descriptors declare for each entry of a map, or nil.
 ---
 --- The validator reports an unknown key in the top-level map only, so a key
 --- inside a source or a file entry is accepted in silence. The format is
 --- public and written by hand, and `runtimes:` written for `runtime:` would
---- otherwise disable the tripwire and say nothing. The report is an advisory,
---- because a later version of the format may add a key this list has not
---- heard of yet.
-local SOURCE_KEYS = { 'origin', 'fetch', 'version', 'licence', 'licence-url', 'files' }
-
---- The keys a file entry may carry.
-local FILE_KEYS = { 'sha256', 'runtime' }
+--- otherwise disable the tripwire and say nothing. The keys come from the
+--- descriptors, so a key the format adds is known here as soon as it is
+--- declared. The report is an advisory, because a later version of the format
+--- may add a key these descriptors have not heard of yet.
+---
+--- Nil when the descriptors were not read. `M.run` already fails the harness
+--- case then, and a tripwire with no keys would flag every key there is.
+--- @param descriptor table|nil the descriptor of a map
+--- @return table|nil the declared keys, as a set
+local function entry_keys(descriptor)
+  local entry = type(descriptor) == 'table' and descriptor.additionalProperties
+  local properties = type(entry) == 'table' and entry.properties
+  if type(properties) ~= 'table' then
+    return nil
+  end
+  return properties
+end
 
 --- The directory vendored files are written into, one subdirectory per source.
 local VENDOR_DIR = '_vendor'
@@ -564,6 +639,9 @@ local function check_dependencies(ext, dependencies_schema, emit)
     emit(advisory(string.format('%s/warning/%d', id, index), warning))
   end
 
+  local source_keys = entry_keys(dependencies_schema.sources)
+  local file_keys = entry_keys(source_keys and source_keys.files)
+
   --- Check one source: its licence, the files it declares, and its orphans.
   ---
   --- The caller guards the shape this reads. `M.run` continues with empty
@@ -573,7 +651,7 @@ local function check_dependencies(ext, dependencies_schema, emit)
     local dir = util.join(ext.dir, VENDOR_DIR, source_name)
 
     for _, key in ipairs(util.sorted_keys(source)) do
-      if not util.contains(SOURCE_KEYS, key) then
+      if source_keys and source_keys[key] == nil then
         emit(advisory(string.format('%s/%s/unknown-key/%s', id, source_name, key),
           string.format('`sources.%s` declares the unrecognised key `%s`', source_name, key)))
       end
@@ -619,7 +697,7 @@ local function check_dependencies(ext, dependencies_schema, emit)
       end
 
       for _, key in ipairs(util.sorted_keys(entry)) do
-        if not util.contains(FILE_KEYS, key) then
+        if file_keys and file_keys[key] == nil then
           emit(advisory(string.format('%s/unknown-key/%s', file_id, key), string.format(
             '`sources.%s.files.%s` declares the unrecognised key `%s`',
             source_name, file_name, key)))
@@ -732,6 +810,100 @@ local function check_dependencies(ext, dependencies_schema, emit)
   return parsed
 end
 
+--- The first mapping key that a YAML text repeats under the same parent.
+---
+--- Only some versions of Pandoc refuse a duplicate key, so the check does not
+--- rely on them. It reads block mappings and lists by indentation, and skips
+--- comments and block scalars. A flow mapping is not read.
+--- The schema reader cannot replace it: it stops at the first construct that it
+--- does not support, so it would miss a duplicate key after one.
+--- @param text string
+--- @return string|nil key
+--- @return integer|nil line
+function M.duplicate_key(text)
+  local scopes = {}
+  local block_indent = nil
+  local number = 0
+  for line in (text .. '\n'):gmatch('(.-)\r?\n') do
+    number = number + 1
+    local indent = #line:match('^ *')
+    local rest = line:sub(indent + 1)
+    local skip = rest == '' or rest:sub(1, 1) == '#' or rest:match('^%-%-%-%s*$') ~= nil
+    if block_indent and not skip then
+      if indent > block_indent then
+        skip = true
+      else
+        block_indent = nil
+      end
+    end
+    if not skip then
+      local content = indent
+      local fresh = false
+      local item = rest:match('^%-%s+(.*)$')
+      while item do
+        content = content + (#rest - #item)
+        rest, item, fresh = item, item:match('^%-%s+(.*)$'), true
+      end
+      local probe = rest .. ' '
+      local key = probe:match('^"([^"]*)"%s*:%s') or probe:match("^'([^']*)'%s*:%s")
+        or probe:match('^([^%s"\'#{%[][^:]*):%s')
+      if key then
+        while #scopes > 0 and (scopes[#scopes].indent > content or (fresh and scopes[#scopes].indent == content)) do
+          scopes[#scopes] = nil
+        end
+        if #scopes == 0 or scopes[#scopes].indent < content then
+          scopes[#scopes + 1] = { indent = content, keys = {} }
+        end
+        local keys = scopes[#scopes].keys
+        if keys[key] then
+          return key, number
+        end
+        keys[key] = true
+        if rest:match('[:%s][|>][+-]?%d*%s*$') then
+          block_indent = content
+        end
+      end
+    end
+  end
+  return nil, nil
+end
+
+--- Read `_extension.yml` and `_schema.yml` with the YAML reader of Pandoc.
+---
+--- The schema reader of this framework reads a subset of YAML, and accepts
+--- input that a strict YAML 1.2 reader refuses, such as a plain value that
+--- starts with a backtick, `@` or `%`, or that holds a second `: `.
+--- Leading blank lines and a leading `---` line are removed first, because
+--- Pandoc reads a `---` line followed by a blank line as a rule, not as the
+--- start of a metadata block.
+--- @param ext table {name, dir}
+--- @param emit function(case)
+function M.check_strict_yaml(ext, emit)
+  local files = { '_extension.yml' }
+  local schema_path = find_schema(ext.dir)
+  if schema_path and not schema_path:match('%.json$') then
+    files[#files + 1] = pandoc.path.filename(schema_path)
+  end
+  for _, file in ipairs(files) do
+    local id = string.format('conformance/yaml-strict/%s/%s', ext.name, file)
+    local text = util.read_file(util.join(ext.dir, file))
+    if text then
+      local body = text:gsub('^\239\187\191', ''):gsub('^%s*\n', ''):gsub('^%-%-%-[ \t]*\r?\n', ''):gsub('^%s*\n', '')
+      local ok, err = pcall(pandoc.read, '---\n' .. body .. '\n---\n', 'markdown')
+      local duplicate, at = M.duplicate_key(text)
+      if duplicate then
+        ok, err = false, string.format('duplicate key "%s" at line %d', duplicate, at)
+      end
+      if ok then
+        emit(case(id, 'pass'))
+      else
+        emit(case(id, 'fail', string.format('a strict YAML reader refuses `%s`: %s', file,
+          util.trim((tostring(err):gsub('%s+', ' ')))), 'conformance', 'yaml-strict'))
+      end
+    end
+  end
+end
+
 --- Load each extension's manifest and schema without reporting on them.
 ---
 --- The smoke layer needs both, and asking for it without the conformance
@@ -754,8 +926,72 @@ function M.load(root)
   return extensions
 end
 
+--- The version that the manifest of a directory declares.
+--- @param dir string
+--- @return string|nil
+function M.manifest_version(dir)
+  local text = util.read_file(util.join(dir, '_extension.yml'))
+  if not text then
+    return nil
+  end
+  local ok, parsed = pcall(schema._parse_yaml_text, text)
+  if not ok or type(parsed) ~= 'table' or parsed.version == nil then
+    return nil
+  end
+  return tostring(parsed.version)
+end
+
+--- The version of the runner that a repository installed under its tests
+--- directory, or of the runner that runs when it installed none. The two
+--- differ when a pinned copy runs against a repository.
+--- @param options table {tests, extension_dir}
+--- @return string|nil
+local function runner_version(options)
+  if options.tests then
+    local base = util.join(options.tests, '_extensions')
+    for _, owner in ipairs(util.list_dir(base)) do
+      local version = M.manifest_version(util.join(base, owner, 'extension-test'))
+      if version then
+        return version
+      end
+    end
+  end
+  return M.manifest_version(options.extension_dir)
+end
+
+--- A workflow that uses this repository at another reference than the tag of
+--- the installed runner tests with a runner and an action that differ.
+--- @param options table {root, tests, extension_dir}
+--- @param emit function(case)
+function M.check_workflow_tag(options, emit)
+  local id = 'conformance/workflow-tag'
+  local version = runner_version(options)
+  local base = util.join(options.root, '.github', 'workflows')
+  local called, differ = false, {}
+  for _, name in ipairs(util.list_dir(base)) do
+    local text = name:match('%.ya?ml$') and util.read_file(util.join(base, name))
+    -- The line must start with `uses`, so a comment does not count.
+    for path, ref in ('\n' .. (text or '')):gmatch(
+      '\n[ \t]*%-?[ \t]*uses:[ \t]*["\']?mcanouil/quarto%-extension%-test/([^@%s"\'#]+)@([^%s"\'#]+)') do
+      called = true
+      if ref ~= version then
+        differ[#differ + 1] = string.format('`.github/workflows/%s` uses `%s@%s`', name, path, ref)
+      end
+    end
+  end
+
+  if not called then
+    emit(case(id, 'skip', 'no workflow uses `mcanouil/quarto-extension-test`', 'conformance', 'no-caller'))
+  elseif #differ > 0 then
+    emit(advisory(id, string.format('%s, and the installed runner is %s; use `@%s`',
+      table.concat(differ, '; '), tostring(version), tostring(version))))
+  else
+    emit(case(id, 'pass'))
+  end
+end
+
 --- Run the conformance layer over a repository.
---- @param options table {root, severity, module_dir}
+--- @param options table {root, tests, severity, extension_dir}
 --- @param emit function(case)
 --- @return table[] extensions, each with its loaded schema attached
 function M.run(options, emit)
@@ -789,11 +1025,24 @@ function M.run(options, emit)
     return {}
   end
 
+  local test_schema, test_err = schema.load_schema(util.join(options.extension_dir, 'test-schema.yml'))
+  if not test_schema then
+    emit(case('conformance/harness/test-schema', 'fail',
+      'the framework cannot read its own test descriptors: ' .. tostring(test_err),
+      'discover', 'harness-error'))
+  end
+
   for _, ext in ipairs(extensions) do
     ext.manifest = check_manifest(ext, manifest_schema, emit)
     ext.schema = check_schema(ext, options.severity, emit)
     ext.dependencies = check_dependencies(ext, dependencies_schema, emit)
+    M.check_strict_yaml(ext, emit)
+    documents.check(ext, options.tests, emit)
   end
+  coverage.run(extensions, options.tests,
+    coverage.settings(options.tests, test_schema and test_schema.options or {}), emit)
+
+  M.check_workflow_tag(options, emit)
 
   return extensions
 end

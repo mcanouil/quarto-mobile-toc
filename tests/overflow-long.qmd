@@ -17,7 +17,7 @@ _quarto:
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 
-<p><span style="display: inline-block; width: 1500px; white-space: nowrap">Overflowing inline element.</span></p>
+[Overflowing inline element.]{style="display: inline-block; width: 1500px; white-space: nowrap"}
 
 ::: {style="height: 400px"}
 Spacer so that the page scrolls.

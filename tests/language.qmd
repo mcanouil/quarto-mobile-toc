@@ -7,6 +7,8 @@ language:
 _quarto:
   tests:
     html:
+      # Quarto 2 warns that it does not know the language key of the extension.
+      noErrors: default
       ensureFileRegexMatches:
         - ['"close":"Fermer"']
         - []

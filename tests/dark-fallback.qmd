@@ -6,9 +6,6 @@ format:
     theme:
       light: flatly
       dark: darkly
-    include-in-header:
-      - text: |
-          <style>:root, [data-bs-theme], body { --bs-tertiary-bg: initial; }</style>
 _quarto:
   tests:
     html:
@@ -19,6 +16,10 @@ _quarto:
       extension-test:
         check: node _checks/layout-check.mjs "$EXTENSION_TEST_OUTPUT" dark-fallback && node _checks/axe-check.mjs "$EXTENSION_TEST_OUTPUT" dark-fallback
 ---
+
+```{=html}
+<style>:root, [data-bs-theme], body { --bs-tertiary-bg: initial; }</style>
+```
 
 ## First section
 

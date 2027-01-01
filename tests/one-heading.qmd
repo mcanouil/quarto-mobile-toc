@@ -4,6 +4,10 @@ format: html
 toc: true
 _quarto:
   tests:
+    html:
+      ensureFileRegexMatches:
+        - ['mobile-toc\.js']
+        - []
     run:
       extension-test:
         check: node _checks/structure-check.mjs "$EXTENSION_TEST_OUTPUT" one-heading
